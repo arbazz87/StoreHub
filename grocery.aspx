@@ -1,0 +1,1053 @@
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="grocery.aspx.cs" Inherits="I_Cart_grocery" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoreHub - Grocery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amazon+Ember:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Color Palette & Font Variables */
+:root {
+    --amazon-blue: #131921;
+    --amazon-light-blue: #232F3E;
+    --amazon-orange: #FEBD69;
+    --amazon-gold: #FF9900;
+    --amazon-grey: #EAEDED;
+    --text-color-dark: #111;
+    --text-color-light: #565959;
+    --white-color: #fff;
+    --border-color: #D5D9D9;
+}
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Amazon Ember', Roboto, Arial, sans-serif; /* Fallback fonts */
+}
+body {
+    background-color: var(--amazon-grey);
+    color: var(--text-color-dark);
+    line-height: 1.6;
+}
+.container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px;
+}
+a {
+    text-decoration: none;
+    color: var(--amazon-blue);
+    transition: color 0.2s ease;
+}
+a:hover {
+    text-decoration: underline;
+}
+ul {
+    list-style: none;
+}
+button {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+}
+/* Header - Top Navigation */
+.top-nav {
+    background-color: var(--amazon-blue);
+    color: var(--white-color);
+    display: flex;
+    align-items: center;
+    padding-left:15px;
+    padding-top: 0;
+    min-height: 60px;
+    flex-wrap: wrap; /* Allows wrapping on smaller screens */
+    gap: 50px;
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    z-index: 1000;
+}
+.nav-left, .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.nav-left .logo img {
+    height: 100px; /* store hub logo height */
+    width: 100px;
+}
+.location-picker {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.location-picker span {
+    font-size: 1rem;
+}
+.location-picker:hover {
+    outline: 1px solid var(--white-color);
+    border-radius: 2px;
+}
+.nav-search {
+    flex-grow: 1;
+    display: flex;
+    max-width: 800px;
+    margin: 0 10px;
+    height: 40px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.nav-search input {
+    flex-grow: 1;
+    border: none;
+    padding: 10px;
+    font-size: 1rem;
+    outline: none;
+}
+.nav-search button {
+    background-color: white;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.nav-search button img {
+    height: 22px;
+    width: 22px;
+}
+.nav-search button:hover {
+    background-color: white;
+}
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 10px 2px; /* For hover effect outline */
+    border: 1px solid transparent; /* For hover effect outline */
+    border-radius: 2px;
+}
+.nav-item:hover {
+    border-color: var(--white-color);
+}
+.nav-item img {
+    height: 25px;
+    width: 25px;
+}
+.nav-item.account span {
+    white-space: nowrap; /* Prevent "Account & Lists" from wrapping */
+}
+.cart-icon {
+    position: relative;
+    font-weight: 700;
+}
+.cart-icon #cart-count {
+    position: absolute;
+    top: 5px;
+    left: 20px;
+    background-color: var(--amazon-orange);
+    color: var(--text-color-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 50%;
+    padding: 2px 6px;
+    min-width: 20px;
+    text-align: center;
+}
+.hamburger-menu {
+    display: none; /* Hidden by default on desktop */
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+.hamburger-menu:hover {
+    border-color: var(--white-color);
+}
+.hamburger-menu span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    background-color: var(--white-color);
+}
+/* Sub Navigation */
+.sub-nav {
+    background-color: var(--amazon-light-blue);
+    color: var(--white-color);
+    padding: 8px 20px;
+    position: sticky;
+    top: 100px;
+    overflow: hidden;
+    z-index: 1000;
+}
+.sub-nav-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap; /* Allows wrapping */
+}
+.sub-nav-links li a {
+    color: var(--white-color);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    padding: 10px 8px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+.sub-nav-links li a:hover {
+    border-color: var(--white-color);
+    text-decoration: none;
+}
+.hero-carousel {
+    position: relative; /* required for stacking */
+    max-width: 100%;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 0; /* ensures it stays below navbar */
+}
+.carousel-inner {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+    position: relative;
+    z-index: 0; /* images stay in normal layer */
+}
+.carousel-item {
+    width: 100%;
+    display: none;
+    flex-shrink: 0;
+    object-fit: cover;
+    height: 350px;
+    position: relative;
+    z-index: 0; /* stays below navbar */
+}
+.carousel-item.active {
+    display: block;
+}
+/* Prev & Next buttons ABOVE images */
+.carousel-prev,
+.carousel-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0,0,0,0.5);
+    color: var(--white-color);
+    border: none;
+    padding: 10px 15px;
+    font-size: 2rem;
+    cursor: pointer;
+    z-index: 2; /* keep above everything in carousel */
+    transition: background-color 0.3s ease;
+}
+.carousel-prev {
+    left: 0;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.carousel-next {
+    right: 0;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+/* Category Cards Section */
+.category-cards-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.category-card {
+    background-color: var(--white-color);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease;
+}
+.category-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+.category-card img {
+    max-width: 100%;
+    height: 180px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+/* Promotional Banners */
+.promotional-banners {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.promotional-banners img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+.promotional-banners img:hover {
+    transform: translateY(-3px);
+}
+/* Product Listing Section */
+.product-listing-section h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.product-filters {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+.product-filters select,
+.product-filters input {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 1rem;
+    min-width: 180px;
+}
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+.product-card-listing {
+    background-color: var(--white-color);
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.product-card-listing img {
+    max-width: 100%;
+    height: 160px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+.product-card-listing h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: var(--text-color-dark);
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.product-card-listing .price {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-color-dark);
+    margin-bottom: 10px;
+    text-align: left;
+}
+.product-card-listing .add-to-cart-btn {
+    background-color: var(--amazon-orange);
+    color: var(--text-color-dark);
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: background-color 0.2s ease;
+    align-self: flex-start; /* Aligns button to the left */
+}
+.product-card-listing .add-to-cart-btn:hover {
+    background-color: var(--amazon-gold);
+}
+/* Shopping Cart Sidebar */
+.cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -450px; /* Hidden by default */
+    width: 400px;
+    max-width: 90%;
+    height: 100%;
+    background-color: var(--white-color);
+    box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.3s ease-in-out;
+}
+.cart-sidebar.open {
+    right: 0;
+}
+.cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--amazon-blue);
+    color: var(--white-color);
+}
+.cart-header h3 {
+    font-size: 1.6rem;
+    margin: 0;
+}
+.close-cart {
+    font-size: 2rem;
+    color: var(--white-color);
+    cursor: pointer;
+    line-height: 1;
+}
+.close-cart:hover {
+    color: var(--amazon-orange);
+}
+.cart-items {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+.cart-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--amazon-grey);
+}
+.cart-item:last-child {
+    border-bottom: none;
+}
+.cart-item img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    margin-right: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+.item-details {
+    flex-grow: 1;
+}
+.item-details h4 {
+    font-size: 1rem;
+    margin-bottom: 5px;
+    color: var(--text-color-dark);
+}
+.item-details .price {
+    font-weight: 700;
+    color: var(--text-color-dark);
+    margin-bottom: 8px;
+}
+.item-quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.item-quantity-controls button {
+    background-color: var(--amazon-grey);
+    border: 1px solid var(--border-color);
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.2s ease;
+}
+.item-quantity-controls button:hover {
+    background-color: #e0e0e0;
+}
+.item-quantity-controls span {
+    font-weight: 500;
+}
+.remove-item-btn {
+    background-color: #f0f0f0;
+    color: var(--text-color-light);
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-left: 10px;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+.remove-item-btn:hover {
+    background-color: #e0e0e0;
+    color: var(--text-color-dark);
+}
+.cart-summary {
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--white-color);
+    text-align: left;
+}
+.cart-summary p {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+ .proceed-to-checkout {
+    display: block;
+    background-color: #ffd814;
+    color: #111;
+    padding: 10px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+}
+ .proceed-to-checkout:hover {
+    background-color: #f7ca00;
+}
+/* "All" Button */
+.menu-btn {
+    background: none;
+    color: white;
+    border: 1px solid transparent; /* invisible border to keep alignment */
+    padding: 5px 10px;
+    font-size: 15px;
+    cursor: pointer;
+}
+.menu-btn:hover {
+    border: 1px solid var(--white-color); /* show all four borders */
+    text-decoration: none; /* no underline */
+    background: none; /* keep background same */
+}
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -300px; /* hidden initially */
+    width: 300px;
+    height: 100%;
+    background-color: #fff;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+    transition: 0.3s;
+    overflow-y: auto;
+    z-index: 1000;
+}
+.sidebar.active {
+    left: 0; /* visible */
+}
+/* Sidebar Header */
+.sidebar-header {
+    background-color: #232f3e;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.close-btn {
+    font-size: 28px;
+    cursor: pointer;
+}
+/* Sidebar Menu */
+.sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: black;
+}
+.sidebar ul li {
+    padding: 12px 20px;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+.sidebar ul li:hover {
+    background-color: #f2f2f2;
+}
+/* Footer */
+footer {
+    background-color: #172337;
+    color: #fff;
+    padding: 40px 60px;
+}
+.footer-container {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr 2fr;
+    gap: 30px;
+}
+.footer-col h4 {
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #878787;
+}
+.footer-col a {
+    display: block;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: 0.3s;
+}
+.footer-col a:hover {
+    text-decoration: underline;
+}
+.footer-address {
+    font-size: 14px;
+    line-height: 20px;
+}
+.footer-address span {
+    display: block;
+    margin-top: 6px;
+}
+.social-icons {
+    margin-top: 12px;
+}
+.social-icons a {
+    margin-right: 12px;
+    font-size: 20px;
+    color: #fff;
+    text-decoration: none;
+}
+.bottom-bar {
+    border-top: 1px solid #3c4858;
+    margin-top: 20px;
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: #ccc;
+}
+.bottom-links {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+.bottom-links div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+.payment-icons img {
+    height: 25px;
+    margin-left: 6px;
+}
+@media(max-width: 992px) {
+    .footer-container {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media(max-width: 600px) {
+    .footer-container {
+        grid-template-columns: 1fr;
+    }
+    .bottom-bar {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+}
+.sign-in {
+    color: var(--white-color);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+/* Mobile Responsiveness */
+@media (max-width: 1024px) {
+    .nav-search {
+        margin: 10px 0;
+        width: 100%;
+        order: 3; /* Move search bar below nav items on smaller screens */
+    }
+    .top-nav {
+        justify-content: space-between;
+    }
+    .nav-left, .nav-right {
+        gap: 10px;
+    }
+    .nav-item.account span {
+        display: none; /* Hide text on smaller screens */
+    }
+}
+@media (max-width: 768px) {
+    .nav-right .nav-item:not(.cart-icon) {
+        display: none; /* Hide account icon text on smaller mobile screens */
+    }
+    .hamburger-menu {
+        display: flex; /* Show hamburger on mobile */
+    }
+    .sub-nav-links {
+        flex-direction: column; /* Stack sub-nav links */
+        gap: 10px;
+        display: none; /* Hidden by default for mobile menu */
+    }
+    .sub-nav-links.active {
+        display: flex; /* Show when active */
+    }
+    .sub-nav {
+        padding: 8px 10px;
+    }
+    .hero-carousel {
+        height: 250px; /* Adjust carousel height for smaller screens */
+    }
+    .carousel-item {
+        height: 250px;
+    }
+    .category-cards-section, .promotional-banners {
+        grid-template-columns: 1fr; /* Single column layout for cards and banners */
+    }
+    .product-filters {
+        flex-direction: column;
+        align-items: center;
+    }
+    .product-filters select,
+    .product-filters input {
+        width: 100%;
+        max-width: 300px; /* Constrain width on mobile */
+    }
+    .product-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Smaller cards on small screens */
+    }
+    .cart-sidebar {
+        width: 100%; /* Full width sidebar on very small screens */
+    }
+    .footer-links {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+@media (max-width: 480px) {
+    .top-nav {
+        padding: 8px 10px;
+    }
+    .nav-left .logo img {
+        height: 25px;
+    }
+    .location-picker {
+        display: none; /* Hide location picker on very small screens */
+    }
+    .nav-search {
+        height: 35px;
+    }
+    .nav-search input {
+        font-size: 0.9rem;
+    }
+    .nav-item img {
+        height: 20px;
+        width: 20px;
+    }
+    .cart-icon #cart-count {
+        top: 3px;
+        left: 18px;
+        font-size: 0.7rem;
+        padding: 1px 5px;
+        min-width: 18px;
+    }
+    .product-listing-section h2 {
+        font-size: 1.6rem;
+    }
+    .cart-header h3 {
+        font-size: 1.4rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <header class="top-nav">
+        <div class="nav-left">
+            <a href="Home.aspx" class="logo"><img src="img/LOGO.png" alt="StoreHub Logo"></a>
+            <div class="location-picker">
+                <p>📌 Deliver to India</p>
+            </div>
+        </div>
+        <div class="nav-search">
+            <input type="text" id="search-input" placeholder="Search StoreHub.in">
+            <button id="search-button"><img src="img/searchlogo.jpg-removebg-preview.png" alt="Search"></button>
+        </div>
+        <div class="nav-right">
+            <div class="nav-item account">
+                <a href="Default.aspx" class="sign-in" style="color:white">Create New Account & Sign in</a>
+            </div>
+            <div class="nav-item cart-icon">
+                <img src="img/cartlogo.jpg" alt="Cart">
+                <span id="cart-count">0</span>
+                <span>Cart</span>
+            </div>
+        </div>
+    </header>
+    <nav class="sub-nav">
+        <ul id="category-filter" class="sub-nav-links">
+            <!-- "All" Button -->
+            <button class="menu-btn" id="openMenu">☰ All</button>
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <span>Hello, Sign in</span>
+                    <span class="close-btn" id="closeMenu">&times;</span>
+                </div>
+                <ul>
+                  <li><strong>Trending</strong></li>
+                  <li><a style="color:black" href="furniture.aspx">Bestsellers</a></li>
+                  <li><a style="color:black" href="toys.aspx">New Releases</a></li>
+                  <li><a style="color:black" href="gym.aspx">dumbbells and Treadmill</a></li>
+                  <li><strong>Digital Content and Devices</strong></li>
+                  <li><a style="color:black" href="homeandkitchen.aspx">Home & Kitchen</a></li>
+                  <li><a style="color:black" href="beauty.aspx">Beauty Products</a></li> 
+                  <li><a style="color:black" href="mobiles.aspx">Mobiles</a></li>
+                  <li><a style="color:black" href="computer.aspx">Computer</a></li>
+                  <li><a style="color:black" href="electronics.aspx">TV & Speaker</a></li>
+                  <li><strong>Shop by Category</strong></li>
+                  <li><a style="color:black" href="mens.aspx">Mens</a></li>
+                  <li><a style="color:black" href="womens.aspx">Womens</a></li>
+                </ul>
+            </div>
+            <script>
+                const sidebar = document.getElementById("sidebar");
+                const openMenu = document.getElementById("openMenu");
+                const closeMenu = document.getElementById("closeMenu");
+                openMenu.addEventListener("click", () => {
+                    sidebar.classList.add("active");
+                });
+                closeMenu.addEventListener("click", () => {
+                    sidebar.classList.remove("active");
+                });
+                // Close sidebar if clicked outside
+                window.addEventListener("click", (e) => {
+                    if (e.target !== sidebar && e.target !== openMenu && !sidebar.contains(e.target)) {
+                        sidebar.classList.remove("active");
+                }
+                });
+            </script>
+            <li><a href="todaysdeals.aspx" data-category="all">Today's Deals</a></li>
+            <li><a href="Electronics.aspx" data-category="electronics">Electronics</a></li>
+            <li><a href="Fashion.aspx" data-category="fashion">Fashion</a></li>
+            <li><a href="Homeandkitchen.aspx" data-category="home-kitchen">Home & Kitchen</a></li>
+            <li><a href="Books.aspx" data-category="books">Books</a></li>
+            <li><a href="mobiles.aspx" data-category="mobiles">Mobiles</a></li>
+            <li><a href="computer.aspx" data-category="computer">Computer</a></li>
+            <li><a href="Gym.aspx" data-category="gym">Gym</a></li>
+            <li><a href="toys.aspx" data-category="toys">Toys</a></li>
+            <li><a href="beauty.aspx" data-category="beauty">Beauty</a></li>
+            <li><a href="mens.aspx" data-category="mens">Mens</a></li>
+            <li><a href="womens.aspx" data-category="womens">Womens</a></li>
+            <li><a href="kids.aspx" data-category="kids">Kids</a></li>
+            <li><a href="furniture.aspx" data-category="furniture">Furniture</a></li>
+            <li><a href="grocery.aspx" data-category="grocery">Grocery</a></li>
+        </ul>
+    </nav>
+    <main class="container">
+        <section class="product-listing-section">
+            <h2>Grocery</h2>
+            <div class="product-filters">
+                <select id="category-filter">
+                    <option value="all">All Categories</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="fashion">Fashion</option>
+                    <option value="home-kitchen">Home & Kitchen</option>
+                    <option value="books">Books</option>
+                </select>
+                <input type="text" id="product-search" placeholder="Search products...">
+            </div>
+            <div id="product-grid" class="product-grid"></div>
+        </section>
+    </main>
+    <div id="shopping-cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Shopping Cart</h3>
+            <span class="close-cart">&times;</span>
+        </div>
+        <div class="cart-items"></div>
+        <div class="cart-summary">
+            <p>Subtotal: <span id="cart-total">₹0.00</span></p>
+            <a href="Cart.aspx" class="proceed-to-checkout">Proceed to Buy</a>
+        </div>
+    </div>
+    <footer>
+        <div class="footer-container">
+            <!-- About -->
+            <div class="footer-col">
+                <h4>ABOUT</h4>
+                <a href="#">Contact Us</a>
+                <a href="#">About Us</a>
+                <a href="#">Careers</a>
+                <a href="#">Flipkart Stories</a>
+                <a href="#">Press</a>
+                <a href="#">Corporate Information</a>
+            </div>
+            <!-- Group Companies -->
+            <div class="footer-col">
+                <h4>GROUP COMPANIES</h4>
+                <a href="#">Myntra</a>
+                <a href="#">Cleartrip</a>
+                <a href="#">Shopsy</a>
+            </div>
+            <!-- Help -->
+            <div class="footer-col">
+                <h4>HELP</h4>
+                <a href="#">Payments</a>
+                <a href="#">Shipping</a>
+                <a href="#">Cancellation & Returns</a>
+                <a href="#">FAQ</a>
+            </div>
+            <!-- Consumer Policy -->
+            <div class="footer-col">
+                <h4>CONSUMER POLICY</h4>
+                <a href="#">Cancellation & Returns</a>
+                <a href="#">Terms Of Use</a>
+                <a href="#">Security</a>
+                <a href="#">Privacy</a>
+                <a href="#">Sitemap</a>
+                <a href="#">Grievance Redressal</a>
+                <a href="#">EPR Compliance</a>
+            </div>
+            <!-- Address & Social -->
+            <div class="footer-col footer-address">
+                <h4>Mail Us:</h4>
+                StoreHub Private Limited,<br>
+                Buildings Alyssa, Begonia & Clove Embassy Tech Village,<br>
+                Outer Ring Road, Devarabeesanahalli Village,<br>
+                Bengaluru, 560103,<br>
+                Karnataka, India
+                <br><br>
+                <h4>Registered Office Address:</h4>
+                StoreHub Internet Private Limited,<br>
+                Buildings Alyssa, Begonia & Clove Embassy Tech Village,<br>
+                Outer Ring Road, Devarabeesanahalli Village,<br>
+                Bengaluru, 560103,<br>
+                Karnataka, India<br>
+                CIN : U51109KA2012PTC066107<br>
+                Telephone: <span style="color:#00aaff;">044-45614700 / 044-67415800</span>
+            </div>
+        </div>
+        <!-- Bottom Bar -->
+        <div class="bottom-bar">
+            <div class="bottom-links">
+                <div>📦 Become a Seller</div>
+                <div>⭐ Advertise</div>
+                <div>🎁 Gift Cards</div>
+                <div>❓ Help Center</div>
+            </div>
+            <div>© 2025 Arbaz Khan & Ashraf Khan</div>
+            <div class="payment-icons">
+                <img src="https://img.icons8.com/color/48/visa.png"/>
+                <img src="https://img.icons8.com/color/48/mastercard.png"/>
+                <img src="https://img.icons8.com/color/48/rupay.png"/>
+                <img src="https://img.icons8.com/color/48/discover.png"/>
+            </div>
+        </div>
+    </footer>
+    <script>
+        // Product data embedded directly in the page
+        const products = [
+            {
+                "id": 1,
+                "name": "Basmati Rice",
+                "category": "grocery",
+                "price": 299.00,
+                "image": "img/basmatirice.jpg",
+                "description": "Premium long-grain basmati rice for aromatic and fluffy dishes."
+            },
+    {
+        "id": 2,
+        "name": "Whole Wheat Flour",
+        "category": "grocery",
+        "price": 149.00,
+        "image": "img/wheatflour.jpg",
+        "description": "High-quality whole wheat flour for nutritious rotis and breads."
+    },
+    {
+        "id": 3,
+        "name": "Sunflower Oil",
+        "category": "grocery",
+        "price": 199.00,
+        "image": "img/sunfloweroil.jpg",
+        "description": "Refined sunflower oil, ideal for cooking and frying."
+    },
+    {
+        "id": 4,
+        "name": "Organic Toor Dal",
+        "category": "grocery",
+        "price": 129.00,
+        "image": "img/toordal.jpg",
+        "description": "Pure organic toor dal for wholesome and tasty lentil dishes."
+    },
+    {
+        "id": 5,
+        "name": "Fresh Tomatoes",
+        "category": "grocery",
+        "price": 49.00,
+        "image": "img/tomatoes.jpg",
+        "description": "Farm-fresh tomatoes, perfect for curries, salads, and sauces."
+    },
+    {
+        "id": 6,
+        "name": "Himalayan Pink Salt",
+        "category": "grocery",
+        "price": 79.00,
+        "image": "img/pinksalt.jpg",
+        "description": "Natural Himalayan pink salt for enhanced flavor in cooking."
+    },
+    {
+        "id": 7,
+        "name": "Green Tea Bags",
+        "category": "grocery",
+        "price": 199.00,
+        "image": "img/greentea.jpg",
+        "description": "Refreshing green tea bags for a healthy and calming beverage."
+    },
+    {
+        "id": 8,
+        "name": "Mixed Dry Fruits",
+        "category": "grocery",
+        "price": 349.00,
+        "image": "img/dryfruits.jpg",
+        "description": "Assorted dry fruits including almonds, cashews, and raisins."
+    },
+    {
+        "id": 9,
+        "name": "Instant Coffee Powder",
+        "category": "grocery",
+        "price": 249.00,
+        "image": "img/coffee.jpg",
+        "description": "Rich instant coffee powder for a quick and aromatic brew."
+    },
+    {
+        "id": 10,
+        "name": "Fresh Potatoes",
+        "category": "grocery",
+        "price": 39.00,
+        "image": "img/potatoes.jpg",
+        "description": "Fresh potatoes, versatile for fries, curries, and mashed dishes."
+    },
+    {
+        "id": 11,
+        "name": "Canned Chickpeas",
+        "category": "grocery",
+        "price": 99.00,
+        "image": "img/chickpeas.jpg",
+        "description": "Pre-cooked canned chickpeas for quick salads and curries."
+    },
+    {
+        "id": 12,
+        "name": "Spaghetti Pasta",
+        "category": "grocery",
+        "price": 129.00,
+        "image": "img/spaghetti.jpg",
+        "description": "Durum wheat spaghetti for delicious Italian pasta dishes."
+    }
+        ];
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
